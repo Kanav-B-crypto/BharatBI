@@ -1,0 +1,7 @@
+.env
+.venv/
+__pycache__/
+data/raw/*.csv
+INTERVIEW_NOTES.md
+data/raw/*
+!data/raw/.gitkeep

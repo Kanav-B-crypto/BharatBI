@@ -6,8 +6,8 @@ An end-to-end analytics project on Indian e-commerce data: 100,000 orders and 25
 
 ## Status
 - [x] **Part 1:** Data pipeline, MySQL star schema and SQL analysis
-- [ ] **Part 2:** Power BI dashboard (in progress, 1 of 4 pages done)
-- [ ] **Part 3:** AI assistant that turns English questions into SQL (planned)
+- [x] **Part 2:** 4-page Power BI dashboard (Summary, Products, Customers, Delivery)
+- [ ] **Part 3:** AI assistant that turns English questions into SQL (in progress)
 
 ## How it works
 ```

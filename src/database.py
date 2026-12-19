@@ -8,14 +8,17 @@ from sqlalchemy import URL, create_engine
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 
-def get_engine(with_database=True):
+def get_engine(with_database=True, read_only=False):
+    """Admin login loads data. The read-only login is used by the AI assistant."""
     load_dotenv(PROJECT_ROOT / ".env")
-    password = os.getenv("DB_PASSWORD")
-    if not password or password == "put-your-mysql-password-here":
-        raise SystemExit("Open the .env file and put your MySQL password in DB_PASSWORD.")
+    prefix = "DB_READ_" if read_only else "DB_"
+    user = os.getenv(prefix + "USER", "root")
+    password = os.getenv(prefix + "PASSWORD")
+    if not password or password.startswith("put-your"):
+        raise SystemExit(f"Open the .env file and fill in {prefix}PASSWORD.")
     return create_engine(URL.create(
         "mysql+pymysql",
-        username=os.getenv("DB_USER", "root"),
+        username=user,
         password=password,
         host=os.getenv("DB_HOST", "localhost"),
         port=int(os.getenv("DB_PORT", "3306")),

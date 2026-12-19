@@ -4,10 +4,9 @@ An end-to-end analytics project on Indian e-commerce data: 100,000 orders and 25
 
 > The data is **synthetic** (from Kaggle). The findings show the method. They are not facts about the real Indian market.
 
-## Status
 - [x] **Part 1:** Data pipeline, MySQL star schema and SQL analysis
 - [x] **Part 2:** 4-page Power BI dashboard (Summary, Products, Customers, Delivery)
-- [ ] **Part 3:** AI assistant that turns English questions into SQL (in progress)
+- [x] **Part 3:** AI assistant that turns English questions into SQL
 
 ## How it works
 ```
@@ -49,6 +48,27 @@ python -m src.load_data
 ```
 5. Run the queries in `sql/`.
 6. Open `BharatBI.pbix` in Power BI Desktop to see the dashboard.
+
+
+## AI assistant
+Ask a question in English. Gemini writes the SQL, a guard allows only one SELECT on known tables, and it runs through a read-only MySQL login with a 5-second limit. Failed queries are sent back to Gemini to fix, up to 2 times.
+
+```
+streamlit run app.py
+python -m src.ai.evaluate
+python -m pytest tests
+```
+
+**Evaluation** (15 questions with known answers, model `gemini-3.1-flash-lite`):
+
+| Metric | Result |
+|---|---|
+| Answer accuracy | 86.7% (13/15) |
+| Query execution success | 100% |
+| Valid SQL on first try | 100% |
+| Average response time | 2.0 s |
+
+Both failures came from choosing the wrong set of orders, not from invalid SQL. Full results: `eval/report.md`.
 
 ## Tech
 Python, Pandas, SQLAlchemy, MySQL, Power BI, DAX

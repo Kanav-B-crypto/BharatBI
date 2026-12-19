@@ -5,3 +5,6 @@ cryptography
 python-dotenv
 streamlit
 plotly
+sqlglot
+google-genai
+pytest

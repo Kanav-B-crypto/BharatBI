@@ -15,10 +15,10 @@ EXAMPLES = [
 ]
 
 
-MAX_QUESTIONS = 20   # per visitor session, protects the free Gemini quota on the public demo
+MAX_QUESTIONS = 20   # per visitor session, protects the free LLM quota on the public demo
 
 
-@st.cache_resource(show_spinner="Connecting to MySQL and Gemini...")
+@st.cache_resource(show_spinner="Connecting to the database and the AI model...")
 def load_assistant():
     return Assistant()
 

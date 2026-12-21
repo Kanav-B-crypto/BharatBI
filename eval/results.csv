@@ -1,98 +1,107 @@
 id,question,expected_sql,expected_result,ai_sql,ai_result,executed,correct,first_try_valid,attempts,seconds,error
-1,What is the total revenue?,SELECT SUM(item_revenue) AS revenue FROM v_sales,[{'revenue': 1984905302.15}],"SELECT 
-    SUM(item_revenue) AS total_revenue
-FROM v_sales",[{'total_revenue': 1984905302.15}],True,True,True,1,3.03,
+1,What is the total revenue?,SELECT SUM(item_revenue) AS revenue FROM v_sales,[{'revenue': 1984905302.15}],"SELECT SUM(item_revenue) AS total_revenue
+FROM v_sales",[{'total_revenue': 1984905302.15}],True,True,True,1,2.66,
 2,What is the average order value?,SELECT SUM(item_revenue) / COUNT(DISTINCT order_id) AS aov FROM v_sales,[{'aov': 24602.502537}],"SELECT 
     SUM(item_revenue) / COUNT(DISTINCT order_id) AS average_order_value
-FROM v_sales",[{'average_order_value': 24602.502537}],True,True,True,1,2.2,
-3,Which product category generated the highest revenue?,SELECT category FROM v_sales GROUP BY category ORDER BY SUM(item_revenue) DESC LIMIT 1,[{'category': 'Electronics'}],"SELECT 
-    category, 
-    SUM(item_revenue) AS total_revenue
+FROM v_sales",[{'average_order_value': 24602.502537}],True,True,True,1,3.23,
+3,Which product category generated the highest revenue?,SELECT category FROM v_sales GROUP BY category ORDER BY SUM(item_revenue) DESC LIMIT 1,[{'category': 'Electronics'}],"SELECT
+    category AS product_category,
+    SUM(item_revenue) AS revenue
 FROM v_sales
 GROUP BY category
-ORDER BY total_revenue DESC
-LIMIT 1","[{'category': 'Electronics', 'total_revenue': 994296183.05}]",True,True,True,1,3.65,
-4,What was the total revenue in 2024?,SELECT SUM(item_revenue) AS revenue FROM v_sales WHERE year = 2024,[{'revenue': 536285920.8}],"SELECT 
-    SUM(item_revenue) AS total_revenue_2024
+ORDER BY revenue DESC
+LIMIT 1","[{'product_category': 'Electronics', 'revenue': 994296183.05}]",True,True,True,1,2.85,
+4,What was the total revenue in 2024?,SELECT SUM(item_revenue) AS revenue FROM v_sales WHERE year = 2024,[{'revenue': 536285920.8}],"SELECT SUM(item_revenue) AS total_revenue_2024
 FROM v_sales
-WHERE year = 2024",[{'total_revenue_2024': 536285920.8}],True,True,True,1,1.26,
+WHERE year = 2024",[{'total_revenue_2024': 536285920.8}],True,True,True,1,1.83,
 5,Which 5 states generated the most revenue?,SELECT delivery_state FROM v_sales GROUP BY delivery_state ORDER BY SUM(item_revenue) DESC LIMIT 5,"[{'delivery_state': 'Maharashtra'}, {'delivery_state': 'Uttar Pradesh'}, {'delivery_state': 'Gujarat'}, {'delivery_state': 'Karnataka'}, {'delivery_state': 'Tamil Nadu'}]","SELECT 
-    delivery_state, 
-    SUM(item_revenue) AS total_revenue
-FROM v_sales
-GROUP BY delivery_state
-ORDER BY total_revenue DESC
-LIMIT 5","[{'delivery_state': 'Maharashtra', 'total_revenue': 277159206.0}, {'delivery_state': 'Uttar Pradesh', 'total_revenue': 220534571.15}, {'delivery_state': 'Gujarat', 'total_revenue': 208859710.75}, {'delivery_state': 'Karnataka', 'total_revenue': 152998472.0}, {'delivery_state': 'Tamil Nadu', 'total_revenue': 149827340.75}]",True,True,True,1,2.47,
+    c.state AS state,
+    SUM(v.item_revenue) AS revenue
+FROM v_sales v
+JOIN dim_customer c ON v.customer_id = c.customer_id
+GROUP BY c.state
+ORDER BY revenue DESC
+LIMIT 5","[{'state': 'Maharashtra', 'revenue': 277011752.25}, {'state': 'Uttar Pradesh', 'revenue': 221613990.85}, {'state': 'Gujarat', 'revenue': 208365294.25}, {'state': 'Karnataka', 'revenue': 151929058.1}, {'state': 'Tamil Nadu', 'revenue': 149573963.4}]",True,True,True,1,3.13,
 6,What is the profit margin of the Electronics category?,SELECT 100 * SUM(profit) / SUM(item_revenue) AS margin_pct FROM v_sales WHERE category = 'Electronics',[{'margin_pct': 0.604063}],"SELECT 
-    100.0 * SUM(profit) / SUM(item_revenue) AS profit_margin_pct
+    100 * SUM(profit) / NULLIF(SUM(item_revenue), 0) AS profit_margin_pct
 FROM v_sales
-WHERE category = 'Electronics'",[{'profit_margin_pct': 0.6040629}],True,True,True,1,1.7,
-7,Who are the top 5 customers by total spend?,SELECT customer_id FROM v_sales GROUP BY customer_id ORDER BY SUM(item_revenue) DESC LIMIT 5,"[{'customer_id': 'CUST117355'}, {'customer_id': 'CUST108876'}, {'customer_id': 'CUST102738'}, {'customer_id': 'CUST123291'}, {'customer_id': 'CUST119192'}]","SELECT 
-    customer_id, 
+WHERE category = 'Electronics'",[{'profit_margin_pct': 0.604063}],True,True,True,1,1.61,
+7,Who are the top 5 customers by total spend?,SELECT customer_id FROM v_sales GROUP BY customer_id ORDER BY SUM(item_revenue) DESC LIMIT 5,"[{'customer_id': 'CUST117355'}, {'customer_id': 'CUST108876'}, {'customer_id': 'CUST102738'}, {'customer_id': 'CUST123291'}, {'customer_id': 'CUST119192'}]","SELECT
+    customer_id,
     SUM(item_revenue) AS total_spend
 FROM v_sales
 GROUP BY customer_id
 ORDER BY total_spend DESC
-LIMIT 5","[{'customer_id': 'CUST117355', 'total_spend': 1107409.7}, {'customer_id': 'CUST108876', 'total_spend': 1041579.4}, {'customer_id': 'CUST102738', 'total_spend': 1028807.7}, {'customer_id': 'CUST123291', 'total_spend': 982207.9}, {'customer_id': 'CUST119192', 'total_spend': 976236.15}]",True,True,True,1,1.61,
-8,How many customers placed more than one order?,SELECT COUNT(*) AS repeat_customers FROM (SELECT customer_id FROM v_sales GROUP BY customer_id HAVING COUNT(DISTINCT order_id) > 1) t,[{'repeat_customers': 17096}],"SELECT 
-    COUNT(customer_id) AS repeat_customer_count
+LIMIT 5","[{'customer_id': 'CUST117355', 'total_spend': 1107409.7}, {'customer_id': 'CUST108876', 'total_spend': 1041579.4}, {'customer_id': 'CUST102738', 'total_spend': 1028807.7}, {'customer_id': 'CUST123291', 'total_spend': 982207.9}, {'customer_id': 'CUST119192', 'total_spend': 976236.15}]",True,True,True,1,2.71,
+8,How many customers placed more than one order?,SELECT COUNT(*) AS repeat_customers FROM (SELECT customer_id FROM v_sales GROUP BY customer_id HAVING COUNT(DISTINCT order_id) > 1) t,[{'repeat_customers': 17096}],"SELECT COUNT(*) AS customers_multiple_orders
 FROM (
-    SELECT 
-        customer_id
+    SELECT customer_id
     FROM fact_orders
     GROUP BY customer_id
     HAVING COUNT(DISTINCT order_id) > 1
-) AS repeat_customers",[{'repeat_customer_count': 18912}],True,False,True,1,1.07,
-9,What percentage of deliveries were late?,SELECT 100 * AVG(is_late) AS late_pct FROM fact_deliveries WHERE is_reliable = 1 AND is_late IS NOT NULL,[{'late_pct': 43.3803}],"SELECT 
-    100.0 * SUM(is_late) / COUNT(*) AS late_delivery_percentage
+) AS sub",[{'customers_multiple_orders': 18912}],True,False,True,1,1.67,
+9,What percentage of deliveries were late?,SELECT 100 * AVG(is_late) AS late_pct FROM fact_deliveries WHERE is_reliable = 1 AND is_late IS NOT NULL,[{'late_pct': 43.38}],"SELECT 
+    ROUND(100 * SUM(is_late) / COUNT(*) , 2) AS late_delivery_percentage
 FROM fact_deliveries
-WHERE is_reliable = 1 
-  AND is_late IS NOT NULL",[{'late_delivery_percentage': 43.38025}],True,True,True,1,0.96,
+WHERE is_reliable = 1
+  AND is_late IS NOT NULL",[{'late_delivery_percentage': 43.38}],True,True,True,1,1.75,
 10,Which shipping method has the highest late delivery rate?,SELECT shipping_method FROM fact_deliveries WHERE is_reliable = 1 AND is_late IS NOT NULL GROUP BY shipping_method ORDER BY AVG(is_late) DESC LIMIT 1,[{'shipping_method': 'Same-Day'}],"SELECT 
-    shipping_method, 
-    SUM(is_late) / COUNT(*) * 100 AS late_delivery_rate
+    shipping_method,
+    SUM(CASE WHEN is_late = 1 THEN 1 ELSE 0 END) / COUNT(*) AS late_delivery_rate
 FROM fact_deliveries
 WHERE is_reliable = 1 
   AND is_late IS NOT NULL
 GROUP BY shipping_method
 ORDER BY late_delivery_rate DESC
-LIMIT 1","[{'shipping_method': 'Same-Day', 'late_delivery_rate': 57.9415}]",True,True,True,1,1.13,
+LIMIT 1","[{'shipping_method': 'Same-Day', 'late_delivery_rate': 0.5794}]",True,True,True,1,1.4,
 11,What is the average review rating for late deliveries compared with on-time deliveries?,SELECT AVG(v.rating) AS avg_rating FROM fact_reviews v JOIN fact_deliveries d ON d.order_id = v.order_id WHERE v.is_valid = 1 AND d.is_reliable = 1 AND d.is_late IS NOT NULL GROUP BY d.is_late,"[{'avg_rating': 3.3703}, {'avg_rating': 3.929}]","SELECT 
-    CASE WHEN d.is_late = 1 THEN 'Late' ELSE 'On-Time' END AS delivery_status,
-    AVG(r.rating) AS avg_rating
-FROM fact_deliveries d
-JOIN fact_reviews r ON d.order_id = r.order_id
-WHERE d.is_reliable = 1 
-  AND d.is_late IS NOT NULL 
-  AND r.is_valid = 1
-GROUP BY d.is_late","[{'delivery_status': 'Late', 'avg_rating': 3.3703}, {'delivery_status': 'On-Time', 'avg_rating': 3.929}]",True,True,True,1,1.94,
-12,Which product category has the highest return rate?,"WITH sold AS (SELECT DISTINCT i.order_id, i.product_id FROM fact_order_items i JOIN fact_orders o ON o.order_id = i.order_id WHERE o.order_status IN ('Delivered', 'Returned')), returned AS (SELECT DISTINCT order_id, product_id FROM fact_returns WHERE is_valid = 1) SELECT p.category FROM sold s JOIN dim_product p ON p.product_id = s.product_id LEFT JOIN returned r ON r.order_id = s.order_id AND r.product_id = s.product_id GROUP BY p.category ORDER BY COUNT(r.order_id) / COUNT(*) DESC LIMIT 1",[{'category': 'Footwear'}],"SELECT 
-    p.category,
-    (COUNT(r.return_id) * 100.0 / COUNT(oi.order_item_id)) AS return_rate
-FROM fact_order_items oi
-JOIN fact_orders o ON oi.order_id = o.order_id
-JOIN dim_product p ON oi.product_id = p.product_id
-LEFT JOIN fact_returns r ON oi.order_id = r.order_id 
-    AND oi.product_id = r.product_id 
-    AND r.is_valid = 1
-WHERE o.order_status IN ('Delivered', 'Returned')
-GROUP BY p.category
+    CASE WHEN d.is_late = 1 THEN 'Late' ELSE 'On-time' END AS delivery_status,
+    ROUND(AVG(r.rating), 2) AS avg_review_rating
+FROM fact_reviews r
+JOIN fact_orders o
+    ON r.order_id = o.order_id
+JOIN fact_deliveries d
+    ON o.order_id = d.order_id
+WHERE r.is_valid = 1
+  AND d.is_reliable = 1
+  AND d.is_late IS NOT NULL
+GROUP BY d.is_late
+ORDER BY delivery_status","[{'delivery_status': 'Late', 'avg_review_rating': 3.37}, {'delivery_status': 'On-time', 'avg_review_rating': 3.93}]",True,True,True,1,2.79,
+12,Which product category has the highest return rate?,"WITH sold AS (SELECT DISTINCT i.order_id, i.product_id FROM fact_order_items i JOIN fact_orders o ON o.order_id = i.order_id WHERE o.order_status IN ('Delivered', 'Returned')), returned AS (SELECT DISTINCT order_id, product_id FROM fact_returns WHERE is_valid = 1) SELECT p.category FROM sold s JOIN dim_product p ON p.product_id = s.product_id LEFT JOIN returned r ON r.order_id = s.order_id AND r.product_id = s.product_id GROUP BY p.category ORDER BY COUNT(r.order_id) / COUNT(*) DESC LIMIT 1",[{'category': 'Footwear'}],"SELECT
+    vs.category AS product_category,
+    ROUND(
+        SUM(CASE WHEN fr.return_id IS NOT NULL THEN 1 ELSE 0 END) 
+        / COUNT(*)
+    , 4) AS return_rate
+FROM v_sales vs
+JOIN fact_order_items foi ON vs.order_item_id = foi.order_item_id
+JOIN fact_orders fo ON foi.order_id = fo.order_id
+LEFT JOIN fact_returns fr 
+    ON fo.order_id = fr.order_id 
+    AND foi.product_id = fr.product_id 
+    AND fr.is_valid = 1
+WHERE fo.order_status IN ('Delivered', 'Returned')
+GROUP BY vs.category
 ORDER BY return_rate DESC
-LIMIT 1","[{'category': 'Footwear', 'return_rate': 9.48947}]",True,True,True,1,2.95,
+LIMIT 1","[{'product_category': 'Footwear', 'return_rate': 0.0252}]",True,True,True,1,4.77,
 13,Show monthly revenue for 2025.,SELECT SUM(item_revenue) AS revenue FROM v_sales WHERE year = 2025 GROUP BY month_start ORDER BY month_start,"[{'revenue': 54190915.9}, {'revenue': 42519518.4}, {'revenue': 57857186.15}, {'revenue': 51588050.1}, {'revenue': 49898910.3}, {'revenue': 54057266.1}, {'revenue': 59073834.95}, {'revenue': 66466867.7}, {'revenue': 67311955.05}, {'revenue': 111759809.1}, {'revenue': 127196564.65}, {'revenue': 159905016.15}]","SELECT 
-    month_start, 
-    SUM(item_revenue) AS monthly_revenue
+    month_start AS month,
+    SUM(item_revenue) AS revenue
 FROM v_sales
 WHERE year = 2025
 GROUP BY month_start
-ORDER BY month_start","[{'month_start': datetime.date(2025, 1, 1), 'monthly_revenue': 54190915.9}, {'month_start': datetime.date(2025, 2, 1), 'monthly_revenue': 42519518.4}, {'month_start': datetime.date(2025, 3, 1), 'monthly_revenue': 57857186.15}, {'month_start': datetime.date(2025, 4, 1), 'monthly_revenue': 51588050.1}, {'month_start': datetime.date(2025, 5, 1), 'monthly_revenue': 49898910.3}, {'month_start': datetime.date(2025, 6, 1), 'monthly_revenue': 54057266.1}, {'month_start': datetime.date(2025, 7, 1), 'monthly_revenue': 59073834.95}, {'month_start': datetime.date(2025, 8, 1), 'monthly_revenue': 66466867.7}, {'month_start': datetime.date(2025, 9, 1), 'monthly_revenue': 67311955.05}, {'month_start': datetime.date(2025, 10, 1), 'monthly_revenue': 111759809.1}]",True,True,True,1,1.98,
-14,How many customers are in each RFM segment?,"SELECT segment, COUNT(*) AS customers FROM v_rfm GROUP BY segment","[{'segment': 'Lost', 'customers': 2270}, {'segment': 'Potential Loyalists', 'customers': 5228}, {'segment': 'Hibernating', 'customers': 2000}, {'segment': 'At Risk', 'customers': 4470}, {'segment': 'Loyal Customers', 'customers': 5528}, {'segment': 'Champions', 'customers': 2353}]","SELECT 
-    segment, 
-    COUNT(customer_id) AS customer_count
+ORDER BY month_start
+LIMIT 100","[{'month': datetime.date(2025, 1, 1), 'revenue': 54190915.9}, {'month': datetime.date(2025, 2, 1), 'revenue': 42519518.4}, {'month': datetime.date(2025, 3, 1), 'revenue': 57857186.15}, {'month': datetime.date(2025, 4, 1), 'revenue': 51588050.1}, {'month': datetime.date(2025, 5, 1), 'revenue': 49898910.3}, {'month': datetime.date(2025, 6, 1), 'revenue': 54057266.1}, {'month': datetime.date(2025, 7, 1), 'revenue': 59073834.95}, {'month': datetime.date(2025, 8, 1), 'revenue': 66466867.7}, {'month': datetime.date(2025, 9, 1), 'revenue': 67311955.05}, {'month': datetime.date(2025, 10, 1), 'revenue': 111759809.1}]",True,True,True,1,1.83,
+14,How many customers are in each RFM segment?,"SELECT segment, COUNT(*) AS customers FROM v_rfm GROUP BY segment","[{'segment': 'Lost', 'customers': 2270}, {'segment': 'Potential Loyalists', 'customers': 5228}, {'segment': 'Loyal Customers', 'customers': 5528}, {'segment': 'Hibernating', 'customers': 2000}, {'segment': 'Champions', 'customers': 2353}, {'segment': 'At Risk', 'customers': 4470}]","SELECT
+    segment AS rfm_segment,
+    COUNT(DISTINCT customer_id) AS customer_count
 FROM v_rfm
 GROUP BY segment
-ORDER BY customer_count DESC","[{'segment': 'Loyal Customers', 'customer_count': 5528}, {'segment': 'Potential Loyalists', 'customer_count': 5228}, {'segment': 'At Risk', 'customer_count': 4470}, {'segment': 'Champions', 'customer_count': 2353}, {'segment': 'Lost', 'customer_count': 2270}, {'segment': 'Hibernating', 'customer_count': 2000}]",True,True,True,1,2.26,
+ORDER BY customer_count DESC
+LIMIT 100","[{'rfm_segment': 'Loyal Customers', 'customer_count': 5528}, {'rfm_segment': 'Potential Loyalists', 'customer_count': 5228}, {'rfm_segment': 'At Risk', 'customer_count': 4470}, {'rfm_segment': 'Champions', 'customer_count': 2353}, {'rfm_segment': 'Lost', 'customer_count': 2270}, {'rfm_segment': 'Hibernating', 'customer_count': 2000}]",True,True,True,1,3.15,
 15,What was the total profit on items sold at a discount of 25% or more?,SELECT SUM(profit) AS profit FROM v_sales WHERE discount_pct >= 25,[{'profit': -43306897.89}],"SELECT 
     SUM(profit) AS total_profit
-FROM v_sales
-WHERE discount_pct >= 0.25",[{'total_profit': 73251135.88}],True,False,True,1,1.76,
+FROM 
+    v_sales
+WHERE 
+    discount_pct >= 0.25",[{'total_profit': 73251135.88}],True,False,True,1,2.5,

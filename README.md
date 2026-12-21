@@ -51,7 +51,7 @@ python -m src.load_data
 
 
 ## AI assistant
-Ask a question in English. Gemini writes the SQL, a guard allows only one SELECT on known tables, and it runs through a read-only MySQL login with a 5-second limit. Failed queries are sent back to Gemini to fix, up to 2 times.
+Ask a question in English. An LLM writes the SQL (Groq `openai/gpt-oss-120b` by default, or Gemini, set with `LLM_PROVIDER` in `.env`), a guard allows only one SELECT on known tables, and it runs through a read-only MySQL login with a 5-second limit. Failed queries are sent back to the LLM to fix, up to 2 times.
 
 ```
 streamlit run app.py

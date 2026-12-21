@@ -1,8 +1,10 @@
 """Natural language -> SQL -> answer.
 
-    question -> Gemini writes SQL -> guard checks it -> MySQL (read-only) runs it
-             -> if it fails, the error goes back to Gemini, at most 2 more times
-             -> Gemini explains the result using only the returned numbers
+    question -> the LLM writes SQL -> guard checks it -> MySQL (read-only) runs it
+             -> if it fails, the error goes back to the LLM, at most 2 more times
+             -> the LLM explains the result using only the returned numbers
+
+The LLM is Groq or Gemini, chosen with LLM_PROVIDER in .env (see src/ai/llm.py).
 """
 import re
 import time
@@ -49,7 +51,7 @@ class Answer:
 
 
 def extract_sql(text: str) -> str:
-    """Take the SQL out of Gemini's reply, with or without a ```sql block."""
+    """Take the SQL out of the LLM's reply, with or without a ```sql block."""
     match = re.search(r"```(?:sql)?\s*(.*?)```", text or "", flags=re.DOTALL | re.IGNORECASE)
     return (match.group(1) if match else text or "").strip()
 
@@ -57,8 +59,8 @@ def extract_sql(text: str) -> str:
 class Assistant:
     def __init__(self, llm=None):
         if llm is None:
-            from src.ai.gemini_client import GeminiClient
-            llm = GeminiClient()
+            from src.ai.llm import make_llm
+            llm = make_llm()
         self.llm = llm
         self.engine = get_engine(read_only=True)
         connection = self.engine.raw_connection()

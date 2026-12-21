@@ -8,4 +8,5 @@ streamlit
 plotly
 sqlglot
 google-genai
+groq
 pytest

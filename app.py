@@ -15,6 +15,9 @@ EXAMPLES = [
 ]
 
 
+MAX_QUESTIONS = 20   # per visitor session, protects the free Gemini quota on the public demo
+
+
 @st.cache_resource(show_spinner="Connecting to MySQL and Gemini...")
 def load_assistant():
     return Assistant()
@@ -70,6 +73,7 @@ with st.sidebar:
 
 st.title("📊 BharatBI AI Assistant")
 st.session_state.setdefault("history", [])
+st.session_state.setdefault("asked", 0)
 
 for past in st.session_state.history:
     with st.chat_message("user"):
@@ -79,7 +83,11 @@ for past in st.session_state.history:
 
 question = st.chat_input("e.g. What were the top 5 states by revenue in 2025?")
 question = question or st.session_state.pop("pending", None)
-if question:
+if question and st.session_state.asked >= MAX_QUESTIONS:
+    st.warning(f"This demo allows {MAX_QUESTIONS} questions per visit. "
+               "Refresh the page later to ask more.")
+elif question:
+    st.session_state.asked += 1
     with st.chat_message("user"):
         st.write(question)
     with st.chat_message("assistant"):

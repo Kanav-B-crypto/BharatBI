@@ -1,6 +1,7 @@
 pandas
 sqlalchemy>=2.0
 pymysql
+certifi
 cryptography
 python-dotenv
 streamlit
